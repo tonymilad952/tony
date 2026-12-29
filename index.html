@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>patoti — 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#05060b;
+  --paper:#fbf5ec;
+  --gold:#f2cf8d;
+  --rose:#ff88b1;
+  --violet:#9d7bff;
+  --muted:rgba(251,245,236,.72);
+  --glass:rgba(255,255,255,.06);
+  --border:rgba(242,207,141,.26);
+}
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:radial-gradient(circle at 50% -10%,#24183f 0%,#090a14 55%,#040509 100%);
+  color:var(--paper);
+  font-family:'Cairo',Tahoma,sans-serif;
+  overflow-x:hidden;
+}
+#sky{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+.app{
+  position:relative;
+  z-index:2;
+  width:min(100%,460px);
+  min-height:100vh;
+  margin:0 auto;
+  padding:24px 18px 80px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  letter-spacing:1.2px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+.dots{display:flex;gap:5px}
+.dots span{
+  width:12px;height:3px;border-radius:99px;
+  background:rgba(255,255,255,.16);
+  transition:.35s ease;
+}
+.dots span.on{
+  width:22px;
+  background:linear-gradient(90deg,var(--gold),var(--rose));
+  box-shadow:0 0 12px rgba(242,207,141,.65);
+}
+
+.scene{
+  display:none;
+  flex:1;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  animation:sceneIn .6s cubic-bezier(.22,1,.36,1) both;
+}
+.scene.active{display:flex}
+@keyframes sceneIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.eyebrow{
+  font-size:11.5px;
+  letter-spacing:2.4px;
+  color:var(--gold);
+  margin-bottom:6px;
+}
+h1,h2{
+  font-family:'Amiri',serif;
+  font-weight:700;
+  margin:0 0 8px;
+  line-height:1.25;
+}
+h1{font-size:clamp(40px,11vw,56px)}
+h2{font-size:clamp(28px,7.5vw,36px)}
+.lead{
+  font-size:14.5px;
+  line-height:1.95;
+  color:var(--muted);
+  max-width:360px;
+  margin:0 0 20px;
+}
+
+/* مشهد 1: شريط الإطلاق */
+.launch-well{
+  position:relative;
+  width:130px;
+  height:245px;
+  display:flex;
+  justify-content:center;
+  touch-action:none;
+  user-select:none;
+}
+.rail{
+  position:absolute;
+  top:26px;
+  bottom:26px;
+  width:2px;
+  background:linear-gradient(to bottom,rgba(242,207,141,.85),rgba(255,255,255,.12));
+}
+.rail-fill{
+  position:absolute;
+  top:26px;
+  width:3px;
+  height:0;
+  background:linear-gradient(to bottom,var(--gold),var(--rose));
+  box-shadow:0 0 16px var(--rose);
+}
+.knob{
+  position:relative;
+  width:84px;height:84px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,244,214,.32),rgba(255,136,177,.24) 60%,rgba(12,13,22,.92));
+  border:1.5px solid rgba(242,207,141,.78);
+  box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 26px rgba(255,136,177,.3);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:grab;
+}
+.knob span{font-size:28px;transform:rotate(135deg)}
+.knob small{font-size:11px;color:var(--gold);font-weight:700}
+
+/* مشهد 2: عداد 2027 */
+.clock-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  width:100%;
+  margin:8px 0 20px;
+}
+.cell{
+  padding:14px 6px;
+  border-radius:16px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter:blur(8px);
+}
+.cell strong{display:block;font-size:24px;color:var(--gold);font-weight:800}
+.cell small{font-size:11px;color:var(--muted)}
+
+/* مشهد 3: النجوم السبعة (أسباب) */
+.stars-grid{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  margin:8px 0 16px;
+}
+.star-btn{
+  width:52px;height:52px;
+  border-radius:50%;
+  border:1px solid rgba(242,207,141,.35);
+  background:rgba(255,255,255,.05);
+  color:var(--gold);
+  font-size:22px;
+  cursor:pointer;
+  transition:.25s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+.star-btn.lit{
+  background:linear-gradient(135deg,rgba(242,207,141,.32),rgba(255,136,177,.28));
+  border-color:var(--gold);
+  box-shadow:0 0 18px rgba(242,207,141,.55);
+  transform:scale(1.08);
+}
+.star-msg{
+  width:100%;
+  min-height:92px;
+  padding:16px;
+  border-radius:20px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  font-family:'Amiri',serif;
+  font-size:22px;
+  line-height:1.75;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:18px;
+}
+
+/* مشهد 4: بوصلة 2027 */
+.compass-box{
+  width:100%;
+  padding:20px 16px;
+  border-radius:22px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  margin-bottom:18px;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-bottom:14px;
+}
+.chip{
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.04);
+  color:var(--paper);
+  padding:7px 14px;
+  border-radius:999px;
+  font-family:'Cairo',sans-serif;
+  font-size:13px;
+  cursor:pointer;
+  transition:.25s ease;
+}
+.chip.active{
+  border-color:var(--gold);
+  background:rgba(242,207,141,.18);
+  color:var(--gold);
+}
+.note-box{
+  font-family:'Amiri',serif;
+  font-size:22px;
+  line-height:1.8;
+  min-height:80px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* مشهد 5: عجلة الحظ / رسالة ليكِ */
+.tarot-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  width:100%;
+  margin:8px 0 18px;
+}
+.tarot-card{
+  padding:18px 8px;
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(242,207,141,.14),rgba(255,136,177,.08));
+  border:1px solid rgba(242,207,141,.38);
+  cursor:pointer;
+  transition:.25s ease;
+}
+.tarot-card:active{transform:scale(.95)}
+.tarot-card.picked{
+  border-color:#fff;
+  background:linear-gradient(160deg,rgba(242,207,141,.32),rgba(255,136,177,.28));
+  box-shadow:0 0 22px rgba(255,136,177,.45);
+}
+.tarot-card .ic{font-size:26px;display:block;margin-bottom:6px}
+.tarot-card span{font-size:12.5px;font-weight:700;color:var(--gold)}
+
+/* مشهد 6: كبسولة أمنية 2027 */
+.wish-input{
+  width:100%;
+  min-height:92px;
+  border-radius:18px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.05);
+  color:#fff9f2;
+  padding:14px 16px;
+  font-family:'Cairo',sans-serif;
+  font-size:14.5px;
+  resize:none;
+  outline:none;
+  margin-bottom:12px;
+}
+.wish-input::placeholder{color:rgba(251,245,236,.42)}
+.wish-saved{
+  width:100%;
+  padding:14px;
+  border-radius:16px;
+  background:rgba(242,207,141,.12);
+  border:1px dashed rgba(242,207,141,.5);
+  font-size:13.5px;
+  color:var(--gold);
+  margin-bottom:16px;
+}
+
+/* مشهد 7: كارت الخدش */
+.scratch-wrap{
+  position:relative;
+  width:100%;
+  max-width:340px;
+  height:185px;
+  border-radius:22px;
+  overflow:hidden;
+  border:1px solid rgba(242,207,141,.55);
+  box-shadow:0 18px 45px rgba(0,0,0,.45);
+  margin-bottom:16px;
+}
+.underlay{
+  position:absolute;
+  inset:0;
+  padding:20px;
+  background:linear-gradient(135deg,#2b1536,#14172b);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.underlay strong{font-family:'Amiri',serif;font-size:28px;color:var(--gold)}
+.underlay p{font-size:14px;line-height:1.8;margin:8px 0 0;color:#fff6ec}
+#scratchCanvas{
+  position:relative;
+  z-index:2;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:crosshair;
+}
+
+/* أزرار عامة */
+.btn-row{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  width:100%;
+}
+.btn{
+  border:1px solid rgba(242,207,141,.55);
+  background:linear-gradient(135deg,rgba(242,207,141,.24),rgba(255,136,177,.2));
+  color:#fff9f2;
+  padding:12px 30px;
+  border-radius:999px;
+  font-family:'Cairo',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s ease;
+}
+.btn:active{transform:scale(.96)}
+.btn.ghost{
+  background:transparent;
+  border-color:rgba(255,255,255,.18);
+  color:var(--muted);
+  font-size:13.5px;
+  padding:9px 22px;
+}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="app">
+  <div class="top-bar">
+    <span>PATOTI · 2027</span>
+    <div class="dots" id="dots">
+      <span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- 1: إطلاق الصاروخ -->
+  <section class="scene active" id="s1">
+    <div class="eyebrow">MIDNIGHT EDITION</div>
+    <h1>patoti</h1>
+    <p class="lead">شدّي الشريط لتحت… هنفتح سنة 2027 بفرقعة في السما و7 محطات معمولة عشانك.</p>
+    <div class="launch-well" id="well">
+      <div class="rail"></div>
+      <div class="rail-fill" id="railFill"></div>
+      <div class="knob" id="knob">
+        <span>🚀</span>
+        <small>شدّي</small>
+      </div>
+    </div>
+    <div class="hint">اسحبي لتحت أو اضغطي للإطلاق</div>
+  </section>
+
+  <!-- 2: عداد 2027 -->
+  <section class="scene" id="s2">
+    <div class="eyebrow">COUNTDOWN</div>
+    <h2>اللي فاضل على 2027</h2>
+    <div class="clock-grid">
+      <div class="cell"><strong id="d">00</strong><small>يوم</small></div>
+      <div class="cell"><strong id="h">00</strong><small>ساعة</small></div>
+      <div class="cell"><strong id="m">00</strong><small>دقيقة</small></div>
+      <div class="cell"><strong id="s">00</strong><small>ثانية</small></div>
+    </div>
+    <p class="lead">من 2013/1/3 لحد اللحظة دي… وجودك هو أكتر حاجة بتخلي كل سنة تستاهل تتعاش.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="go(2)">افتحي النجوم السبعة ✨</button>
+    </div>
+  </section>
+
+  <!-- 3: النجوم السبعة -->
+  <section class="scene" id="s3">
+    <div class="eyebrow">7 STARS</div>
+    <h2>دوسي على كل نجمة</h2>
+    <div class="stars-grid" id="starsGrid"></div>
+    <div class="star-msg" id="starMsg">كل نجمة شايلة حاجة صغيرة بحبها فيكي… دوسي على واحدة.</div>
+    <div class="btn-row">
+      <button class="btn" onclick="go(3)">كمّلي لبوصلة 2027</button>
+      <button class="btn ghost" onclick="go(1)">رجوع</button>
+    </div>
+  </section>
+
+  <!-- 4: بوصلة 2027 -->
+  <section class="scene" id="s4">
+    <div class="eyebrow">COMPASS</div>
+    <h2>اختاري إحساس 2027</h2>
+    <div class="compass-box">
+      <div class="chips">
+        <button class="chip active" data-msg="سنة فيها ضحكة تيجي في وقتها… وتفاصيل صغيرة تثبتلك إنك دايماً في البال.">ضحكة</button>
+        <button class="chip" data-msg="سنة أهدى من كل اللي فات… من غير دوشة ولا حسابات تقيلة.">هدوء</button>
+        <button class="chip" data-msg="سنة تحقق فيها حاجات نفسك فيها من زمان، وأنا أول حد يفرحلك.">تحقيق</button>
+        <button class="chip" data-msg="سنة يفضل فيها مكانك ثابت… مهما الأيام لفت.">ثبات</button>
+      </div>
+      <div class="note-box" id="compassMsg">سنة فيها ضحكة تيجي في وقتها… وتفاصيل صغيرة تثبتلك إنك دايماً في البال.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="go(4)">اختاري كارت حظك</button>
+      <button class="btn ghost" onclick="go(2)">رجوع</button>
+    </div>
+  </section>
+
+  <!-- 5: 3 كروت حظ -->
+  <section class="scene" id="s5">
+    <div class="eyebrow">THREE CARDS</div>
+    <h2>اختاري كارت لسنتك</h2>
+    <div class="tarot-row">
+      <div class="tarot-card" onclick="pickCard(this,'السنة دي هتقابلي فيها خبر حلو يغيّر مودك كله في ثانية ✨')"><span class="ic">🌙</span><span>الأول</span></div>
+      <div class="tarot-card" onclick="pickCard(this,'أحلى لحظة في 2027 لسه مستنياكي… وهتيجي وإنتي مش متوقعاها 💖')"><span class="ic">⭐</span><span>التاني</span></div>
+      <div class="tarot-card" onclick="pickCard(this,'قلبك هيبقى مرتاح أكتر من أي سنة فاتت… وهتضحكي من قلبك كتير 🎁')"><span class="ic">🔮</span><span>التالت</span></div>
+    </div>
+    <div class="star-msg" id="cardMsg">اختاري أي كارت عشان تشوفي رسالته.</div>
+    <div class="btn-row">
+      <button class="btn" onclick="go(5)">اكتبي أمنية لـ 2027</button>
+      <button class="btn ghost" onclick="go(3)">رجوع</button>
+    </div>
+  </section>
+
+  <!-- 6: كبسولة أمنية -->
+  <section class="scene" id="s6">
+    <div class="eyebrow">TIME CAPSULE</div>
+    <h2>أمنية تحبّي تتحقق في 2027</h2>
+    <p class="lead">اكتبيها هنا وهتتحفظ على موبايلك عشان ترجعيلها بعدين.</p>
+    <textarea class="wish-input" id="wishInput" placeholder="اكتبي أمنيتك يا patoti…"></textarea>
+    <div class="wish-saved hidden" id="wishSaved"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveWish()">احفظي الأمنية 🔒</button>
+      <button class="btn" onclick="go(6)">افتحي الكارت الأخير 🎁</button>
+      <button class="btn ghost" onclick="go(4)">رجوع</button>
+    </div>
+  </section>
+
+  <!-- 7: كارت الخدش -->
+  <section class="scene" id="s7">
+    <div class="eyebrow">SEALED NOTE</div>
+    <h2>اخدشي الدهبي يا patoti</h2>
+    <div class="scratch-wrap">
+      <div class="underlay">
+        <strong>2027 · ليكي</strong>
+        <p>كل سنة وإنتي منوّرة… ويا رب السنة دي تكون بداية أحلى فصل في حياتك.</p>
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="fireFinale()">فرقعي ألعاب نارية 🎆</button>
+      <button class="btn ghost" onclick="go(0)">ارجعي للبداية</button>
+    </div>
+    <div class="hint">تقدري كمان تدوسي في أي مكان في السما فوق عشان تفرقعي ألعاب نارية</div>
+  </section>
+</div>
+
+<script>
+const sky = document.getElementById('sky');
+const sctx = sky.getContext('2d');
+let stars = [], sparks = [], rockets = [];
+
+function resizeSky(){
+  sky.width = innerWidth;
+  sky.height = innerHeight;
+  stars = Array.from({length:75}, () => ({
+    x: Math.random()*sky.width,
+    y: Math.random()*sky.height,
+    r: Math.random()*1.5+.3,
+    a: Math.random()*.7+.2,
+    d: (Math.random()*.01+.003)*(Math.random()>.5?1:-1)
+  }));
+}
+function burst(x, y, n=70){
+  const cols = ['#f2cf8d','#ff88b1','#ffd6e7','#fff4d6','#9ec5ff','#c792ff'];
+  for(let i=0;i<n;i++){
+    const ang = (Math.PI*2*i)/n + (Math.random()-.5)*.3;
+    const sp = Math.random()*6.2+1.8;
+    sparks.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:1,r:Math.random()*3+1.2,c:cols[i%cols.length]});
+  }
+}
+function launchRocket(){
+  rockets.push({x:sky.width*.5,y:sky.height*.78,ty:sky.height*.22,vy:-13.5,trail:[]});
+}
+function fireFinale(){
+  burst(innerWidth*.3, innerHeight*.28, 70);
+  setTimeout(()=>burst(innerWidth*.7, innerHeight*.24, 70), 200);
+  setTimeout(()=>burst(innerWidth*.5, innerHeight*.38, 90), 420);
+}
+function tick(){
+  sctx.clearRect(0,0,sky.width,sky.height);
+  for(const st of stars){
+    st.a += st.d;
+    if(st.a>.88||st.a<.15) st.d*=-1;
+    sctx.beginPath(); sctx.arc(st.x,st.y,st.r,0,Math.PI*2);
+    sctx.fillStyle = `rgba(251,245,236,${st.a})`; sctx.fill();
+  }
+  for(let i=rockets.length-1;i>=0;i--){
+    const r = rockets[i];
+    r.trail.push({x:r.x,y:r.y});
+    if(r.trail.length>10) r.trail.shift();
+    r.y += r.vy; r.vy *= .985;
+    r.trail.forEach((p,idx)=>{
+      sctx.beginPath(); sctx.arc(p.x,p.y,(idx+1)*.5,0,Math.PI*2);
+      sctx.fillStyle=`rgba(242,207,141,${(idx+1)/14})`; sctx.fill();
+    });
+    if(r.y<=r.ty || r.vy>-2.2){
+      burst(r.x,r.y,85);
+      setTimeout(()=>burst(r.x-75,r.y+30,45),180);
+      setTimeout(()=>burst(r.x+75,r.y+25,45),260);
+      rockets.splice(i,1);
+    }
+  }
+  for(let i=sparks.length-1;i>=0;i--){
+    const p = sparks[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.08; p.vx*=.985; p.life-=.016;
+    if(p.life<=0){sparks.splice(i,1);continue;}
+    sctx.globalAlpha=Math.max(p.life,0);
+    sctx.beginPath(); sctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    sctx.fillStyle=p.c; sctx.fill();
+  }
+  sctx.globalAlpha=1;
+  requestAnimationFrame(tick);
+}
+resizeSky(); tick(); addEventListener('resize', resizeSky);
+
+// ألعاب نارية عند لمس الخلفية
+document.addEventListener('click', e => {
+  if(e.target.closest('button,input,textarea,.knob,.star-btn,.tarot-card,.chip,#scratchCanvas')) return;
+  burst(e.clientX, e.clientY, 45);
+});
+
+const scenes = [...document.querySelectorAll('.scene')];
+const dots = [...document.querySelectorAll('#dots span')];
+function go(i){
+  scenes.forEach((sc,idx)=>sc.classList.toggle('active',idx===i));
+  dots.forEach((d,idx)=>d.classList.toggle('on',idx<=i));
+  if(i===6) initScratch();
+}
+
+// سحب الصاروخ
+const knob = document.getElementById('knob');
+const railFill = document.getElementById('railFill');
+let drag=false, sy=0, fired=false;
+function startDrag(y){if(fired)return;drag=true;sy=y;knob.style.transition='none';}
+function moveDrag(y){
+  if(!drag||fired)return;
+  const p = Math.max(0,Math.min(150,y-sy));
+  knob.style.transform=`translateY(${p}px)`;
+  railFill.style.height=`${p}px`;
+  if(p>110){drag=false;fire();}
+}
+function endDrag(){
+  if(!drag||fired)return;
+  drag=false;knob.style.transition='.25s ease';knob.style.transform='translateY(0)';railFill.style.height='0';
+}
+function fire(){
+  if(fired)return;fired=true;
+  knob.style.transition='.25s ease';knob.style.transform='translateY(150px)';railFill.style.height='150px';
+  launchRocket();
+  setTimeout(()=>{go(1);fired=false;knob.style.transform='translateY(0)';railFill.style.height='0';},900);
+}
+knob.addEventListener('touchstart',e=>startDrag(e.touches[0].clientY),{passive:true});
+addEventListener('touchmove',e=>moveDrag(e.touches[0].clientY),{passive:true});
+addEventListener('touchend',endDrag);
+knob.addEventListener('mousedown',e=>startDrag(e.clientY));
+addEventListener('mousemove',e=>moveDrag(e.clientY));
+addEventListener('mouseup',endDrag);
+knob.addEventListener('click',fire);
+
+// عداد 2027
+const target = new Date('2027-01-01T00:00:00').getTime();
+function updateClock(){
+  const diff = Math.max(0,target-Date.now());
+  const pad = n=>String(Math.floor(n)).padStart(2,'0');
+  d.textContent = pad(diff/86400000);
+  h.textContent = pad((diff%86400000)/3600000);
+  m.textContent = pad((diff%3600000)/60000);
+  s.textContent = pad((diff%60000)/1000);
+}
+updateClock(); setInterval(updateClock,1000);
+
+// النجوم السبعة
+const starReasons = [
+  'ضحكتك بتغيّر مود اليوم كله في ثانية.',
+  'بتلقطي تفاصيل صغيرة محدش غيرك بياخد باله منها.',
+  'وجودك مريح… حتى من غير كلام كتير.',
+  'قلبك أطيب من إنك تخبّيه ورا العند.',
+  'بتخلّي أي خناقة تخلص وإحنا بنضحك.',
+  'أمان إنك موجودة في يومي دايماً.',
+  'لإنك patoti… وده كفاية.'
+];
+const starsGrid = document.getElementById('starsGrid');
+const starMsg = document.getElementById('starMsg');
+starReasons.forEach((txt, i) => {
+  const b = document.createElement('button');
+  b.className = 'star-btn';
+  b.textContent = '★';
+  b.onclick = () => {
+    b.classList.add('lit');
+    starMsg.textContent = txt;
+    const r = b.getBoundingClientRect();
+    burst(r.left + r.width/2, r.top + r.height/2, 26);
+  };
+  starsGrid.appendChild(b);
+});
+
+// بوصلة 2027
+document.querySelectorAll('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+    ch.classList.add('active');
+    compassMsg.textContent = ch.dataset.msg;
+  });
+});
+
+// اختيار كارت حظ
+function pickCard(el, msg){
+  document.querySelectorAll('.tarot-card').forEach(c=>c.classList.remove('picked'));
+  el.classList.add('picked');
+  document.getElementById('cardMsg').textContent = msg;
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width/2, r.top + r.height/2, 35);
+}
+
+// كبسولة الأمنية (محلية على الجهاز)
+const wishInput = document.getElementById('wishInput');
+const wishSaved = document.getElementById('wishSaved');
+function loadWish(){
+  const saved = localStorage.getItem('patoti_wish_2027');
+  if(saved){
+    wishSaved.textContent = 'أمنيتك المحفوظة: ' + saved;
+    wishSaved.classList.remove('hidden');
+  }
+}
+function saveWish(){
+  const val = wishInput.value.trim();
+  if(!val) return;
+  localStorage.setItem('patoti_wish_2027', val);
+  wishSaved.textContent = 'اتحفظت أمنيتك ✨: ' + val;
+  wishSaved.classList.remove('hidden');
+  wishInput.value = '';
+  burst(innerWidth*.5, innerHeight*.4, 55);
+}
+loadWish();
+
+// كارت الخدش
+function initScratch(){
+  const c = document.getElementById('scratchCanvas');
+  const ctx = c.getContext('2d');
+  const r = c.getBoundingClientRect();
+  c.width = r.width || 320; c.height = r.height || 185;
+  const g = ctx.createLinearGradient(0,0,c.width,c.height);
+  g.addColorStop(0,'#e8c47e'); g.addColorStop(.5,'#fff0c2'); g.addColorStop(1,'#c79a4d');
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle=g; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#241428'; ctx.font='700 18px Cairo,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('اخدشي هنا بصباعك ✨',c.width/2,c.height/2+6);
+  ctx.globalCompositeOperation='destination-out';
+  let down=false;
+  const pos = e=>{
+    const rect=c.getBoundingClientRect();
+    const t=e.touches?e.touches[0]:e;
+    return [t.clientX-rect.left,t.clientY-rect.top];
+  };
+  const draw = e=>{
+    if(!down)return;
+    const [x,y]=pos(e);
+    ctx.beginPath(); ctx.arc(x,y,24,0,Math.PI*2); ctx.fill();
+  };
+  c.onpointerdown=()=>{down=true;};
+  addEventListener('pointerup',()=>{down=false;});
+  c.onpointermove=draw;
+  c.addEventListener('touchstart',e=>{down=true;draw(e);},{passive:true});
+  c.addEventListener('touchmove',e=>{e.preventDefault();draw(e);},{passive:false});
+}
+</script>
+</body>
+</html>
